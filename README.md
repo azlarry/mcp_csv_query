@@ -67,6 +67,13 @@ This is the correct answer.
 
 This question is fairly straightforward for the LLM with MCP access to the CSV data to answer, as it requires simply looking up the data and determining the max value.
 
+## What I'd do in production
+
+- **Evals:** replace the single question with a graded test set (lookups, aggregates, joins, unanswerable questions) and score tool-call correctness and final answers on every model or prompt change.
+- **Security:** the `read_data` tool currently executes whatever SQL the model sends. In production I'd open the database read-only, allowlist `SELECT` against known tables, set row and time limits, and log every query with the user and session that issued it.
+- **Cost and latency:** cap result sizes returned to the model, cache repeated queries, and pick the smallest model that passes the eval set.
+- **Interface:** describe the schema and column meanings to the model through MCP resources instead of leaving it to guess between similar columns.
+
 ## Conclusion and future work
 
 This was an interesting project that I think clearly demonstrates the capability of MCP to improve LLM responses.
